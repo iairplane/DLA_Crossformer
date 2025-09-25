@@ -2,6 +2,10 @@ import argparse
 import os
 import torch
 import pickle
+import numpy as np
+import matplotlib.pyplot as plt
+import os
+
 
 from cross_exp.exp_crossformer import Exp_crossformer
 from utils.tools import load_args, string_split
@@ -61,4 +65,32 @@ log_file.write('Input Length:{}   Output Length:{}\n'.format(args.in_len, args.o
 log_file.write('Inverse to original scale: {}\n\n'.format(args.inverse))
 log_file.write('MAE:{}\nMSE:{}\nRMSE:{}\nMAPE:{}\nMSPE:{}\n'.format(mae, mse, rmse, mape, mspe))
 log_file.close()
+
+
+# 改成你当前用的setting name
+setting_name = "Crossformer_ETTh1_il168_ol24_sl6_win2_fa10_dm256_nh4_el3_itr0"
+folder_path = f"./results/{setting_name}/"
+
+# 加载预测和真实数据
+pred = np.load(os.path.join(folder_path, "pred.npy"))
+true = np.load(os.path.join(folder_path, "true.npy"))
+
+print("预测 shape:", pred.shape)  # (N, out_len, D)
+print("真实 shape:", true.shape)
+
+# 选一个样本和一个变量来绘图
+sample_id = 0  # 第几个样本
+var_id = 0     # 第几个变量
+
+plt.figure(figsize=(10, 4))
+plt.plot(true[sample_id, :, var_id], label="Ground Truth", linewidth=2)
+plt.plot(pred[sample_id, :, var_id], label="Prediction", linestyle='--', linewidth=2)
+plt.title(f"Sample {sample_id} - Variable {var_id}")
+plt.xlabel("Time Step")
+plt.ylabel("Value")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
 
